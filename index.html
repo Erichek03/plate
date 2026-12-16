@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Кейсы с номерами</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0f1220;--card:#1a1f36;--card2:#232948;--txt:#eef1ff;--mut:#8b93b8;--acc:#ffb020}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pill{background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700}
+.pill span{color:var(--acc)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:10px;border:0;border-radius:12px;background:var(--card);color:var(--mut);font-weight:700;font-size:15px}
+.tab.on{background:var(--acc);color:#1b1500}
+h2{font-size:16px;margin:16px 0 8px}
+h2 small{color:var(--mut);font-weight:400}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;border:1px solid #2b3260}
+.card:active{transform:scale(.98)}
+.card .ic{font-size:26px}
+.card .nm{font-weight:700;margin:2px 0 6px}
+.card .pl{font-size:9px;margin:4px 0 8px;min-height:26px;display:flex;justify-content:center;align-items:center}
+.card .pr{color:var(--acc);font-weight:700}
+.btn{border:0;border-radius:12px;padding:13px 18px;font-weight:800;font-size:16px;background:var(--acc);color:#1b1500;width:100%}
+.btn:disabled{opacity:.5}
+.btn.sec{background:var(--card2);color:var(--txt)}
+.btn.sm{width:auto;padding:8px 12px;font-size:13px}
+.view{position:relative;overflow:hidden;height:92px;background:#0b0e1b;border-radius:12px;margin:12px 0}
+.strip{display:flex;position:absolute;left:0;top:0;height:100%;will-change:transform}
+.it{flex:0 0 170px;display:flex;align-items:center;justify-content:center;border-bottom:4px solid;font-size:11px}
+.marker{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#ffd54a;transform:translateX(-50%);z-index:2;box-shadow:0 0 10px #ffd54a}
+.r0{border-color:#9aa4b2;background:linear-gradient(#0000,#9aa4b222)}
+.r1{border-color:#4fc36a;background:linear-gradient(#0000,#4fc36a30)}
+.r2{border-color:#3d8bff;background:linear-gradient(#0000,#3d8bff30)}
+.r3{border-color:#b05cff;background:linear-gradient(#0000,#b05cff35)}
+.r4{border-color:#ffb020;background:linear-gradient(#0000,#ffb02045)}
+.tc0{color:#9aa4b2}.tc1{color:#4fc36a}.tc2{color:#3d8bff}.tc3{color:#b05cff}.tc4{color:#ffb020}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.row label{color:var(--mut);font-size:14px}
+.res{background:var(--card);border-radius:14px;padding:14px;text-align:center;margin-top:12px}
+.res .big{font-size:22px;margin:10px 0}
+.res .cmp{display:flex;gap:10px;justify-content:space-around;align-items:flex-start;flex-wrap:wrap}
+.res .who{color:var(--mut);font-size:13px;margin-bottom:6px}
+.inv{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border-radius:12px;padding:10px;margin:8px 0;border-left:4px solid}
+.inv .pl{font-size:13px}
+.inv .info{font-size:12px;color:var(--mut);margin-top:4px}
+.empty{color:var(--mut);text-align:center;padding:30px 0}
+.note{color:var(--mut);font-size:12px;text-align:center;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.hidden{display:none!important}
+.sc{background:var(--card);border-radius:14px;padding:12px;margin:10px 0}
+.sc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.sc .hd b{font-size:15px}
+.sl{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.sl input[type=range]{width:100%;accent-color:var(--acc)}
+.sl .pc{text-align:right;font-weight:700}
+.ev{font-size:12px;color:var(--mut);margin-top:6px}
+.ev.good{color:#4fc36a}.ev.bad{color:#ff7a7a}
+.oddsline{font-size:12px;color:var(--mut);text-align:center;margin:-4px 0 6px}
+
+/* Номерные знаки */
+.plate{display:inline-flex;align-items:stretch;background:#fff;color:#111;border:.12em solid #111;border-radius:.35em;font-family:"Arial Narrow",Arial,sans-serif;font-weight:700;overflow:hidden;white-space:nowrap;line-height:1.1}
+.plate .pmain{padding:.12em .4em;font-size:1.7em;letter-spacing:.05em;display:flex;align-items:center}
+.plate .preg{border-left:.12em solid #111;padding:0 .35em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.plate .preg b{font-size:1.3em}
+.plate .preg span{font-size:.55em;display:flex;align-items:center;gap:.25em}
+.plate .pside{background:#1b3f9b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 .35em;gap:.15em}
+.plate .pside small{font-size:.6em}
+.flag{display:inline-block;width:1.1em;height:.75em;border:1px solid #8888}
+.flag.RU{background:linear-gradient(#fff 33%,#1c57a5 33% 66%,#d52b1e 66%)}
+.flag.BY{background:linear-gradient(#c8313e 66%,#4aa657 66%)}
+.flag.UA{background:linear-gradient(#0057b7 50%,#ffd700 50%)}
+.flag.AM{background:linear-gradient(#d90012 33%,#0033a0 33% 66%,#f2a800 66%)}
+.plate.by{border-color:#111}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill">💰 <span id="bal">0</span></div>
+    <button class="btn sm sec hidden" id="bonus">🎁 Бонус +300</button>
+  </div>
+  <div class="tabs">
+    <button class="tab on" data-s="cases">Кейсы</button>
+    <button class="tab" data-s="inv">Инвентарь</button>
+    <button class="tab" data-s="set">⚙️ Шансы</button>
+  </div>
+
+  <section id="s-cases">
+    <h2>🇷🇺 Россия</h2>
+    <div class="grid" id="gridRU"></div>
+    <h2>Другие страны <small>(кейсы подешевле)</small></h2>
+    <div class="grid" id="gridOther"></div>
+  </section>
+
+  <section id="s-open" class="hidden">
+    <button class="btn sm sec" id="back">← Назад</button>
+    <h2 id="caseTitle"></h2>
+    <div class="view" id="view"><div class="marker"></div><div class="strip" id="strip"></div></div>
+    <div class="oddsline" id="oddsLine"></div>
+    <div class="row"><input type="checkbox" id="battle"><label for="battle">⚔️ Батл с ботом (победитель забирает оба номера)</label></div>
+    <button class="btn" id="openBtn">Открыть</button>
+    <div class="res hidden" id="res"></div>
+  </section>
+
+  <section id="s-inv" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <div id="invStat" style="color:var(--mut);font-size:14px"></div>
+      <button class="btn sm sec" id="sellCheap">Продать обычные</button>
+    </div>
+    <div id="invList"></div>
+  </section>
+
+  <section id="s-set" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <div style="color:var(--mut);font-size:13px">Двигайте ползунки: шансы пересчитываются в проценты автоматически (в сумме всегда 100%).</div>
+      <button class="btn sm sec" id="resetAll">Сбросить всё</button>
+    </div>
+    <div id="setList"></div>
+  </section>
+
+  <div class="note">Игра виртуальная: очки не имеют денежной стоимости, пополнения и вывода нет. Все номера вымышленные.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+try{const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand();}}catch(e){}
+
+const $=s=>document.querySelector(s);
+const ri=n=>Math.floor(Math.random()*n);
+const pick=a=>a[ri(a.length)];
+const RARN=['Обычный','Необычный','Редкий','Эпический','Легендарный'];
+const VAL=[10,35,120,450,2000];
+const ITEM=170, WIN=42, COUNT=50;
+
+/* ---------- состояние ---------- */
+let state={bal:1000,inv:[],opened:0,odds:{}};
+try{const s=JSON.parse(localStorage.getItem('plates_v1'));if(s&&typeof s.bal==='number'&&Array.isArray(s.inv))state=s;}catch(e){}
+if(!state.odds||typeof state.odds!=='object')state.odds={};
+function save(){try{localStorage.setItem('plates_v1',JSON.stringify(state));}catch(e){}}
+
+/* ---------- данные ---------- */
+const RU_L='АВЕКМНОРСТУХ'.split('');
+const BY_L='ABEIKMHOPCTX'.split('');
+const UA_L='ABCEHIKMOPTX'.split('');
+const AM_L='ABCEHKMOPTX'.split('');
+const UA_R=['AA','KA','KI','AI','AB','AC','AE','AH','AK','AM','AO','AP','AT','AX','BA','BB','BC','BE','BH','BI','BK','BM','BO','BX','CA','CB','CC','CE','CH','CI'];
+const MSK=['77','99','177','197','199','777','797','799','97'];
+const SPB=['78','98','178'];
+const pad=n=>String(n).padStart(2,'0');
+const REG_ALL=[];for(let i=1;i<=89;i++){const r=pad(i);if(!MSK.includes(r)&&!SPB.includes(r))REG_ALL.push(r);}
+['102','113','116','121','123','124','125','134','136','138','142','147','150','152','154','159','161','163','164','173','174','190','193','196','702','716','750','761','763','790'].forEach(r=>REG_ALL.push(r));
+
+const CASES=[
+ {id:'msk',name:'Москва',icon:'🏙️',country:'RU',price:150,odds:[45,28,17,8,2],regions:MSK,sample:{c:'RU',main:'А777АА',reg:'77'}},
+ {id:'spb',name:'Санкт-Петербург',icon:'🌉',country:'RU',price:120,odds:[45,28,17,8,2],regions:SPB,sample:{c:'RU',main:'В001ВВ',reg:'78'}},
+ {id:'reg',name:'Регионы',icon:'🗺️',country:'RU',price:60,odds:[70,20,7,2.5,.5],regions:REG_ALL,sample:{c:'RU',main:'К482МТ',reg:'50'}},
+ {id:'elite',name:'Элитный',icon:'👑',country:'RU',price:600,odds:[10,25,35,22,8],regions:MSK.concat(SPB,['77','77','99','99']),sample:{c:'RU',main:'О001ОО',reg:'197'}},
+ {id:'by',name:'Беларусь',icon:'🇧🇾',country:'BY',price:90,odds:[60,24,10,5,1],sample:{c:'BY',main:'7777 AB-7',reg:''}},
+ {id:'ua',name:'Украина',icon:'🇺🇦',country:'UA',price:90,odds:[60,24,10,5,1],sample:{c:'UA',main:'AA 1234 AA',reg:''}},
+ {id:'am',name:'Армения',icon:'🇦🇲',country:'AM',price:90,odds:[60,24,10,5,1],sample:{c:'AM',main:'77 AB 777',reg:''}}
+];
+
+/* ---------- генерация номеров ---------- */
+function genDigits(k){
+  for(let t=0;t<20;t++){
+    let a=[];for(let i=0;i<k;i++)a.push(ri(10));
+    const r=Math.random();
+    if(r<.5){}
+    else if(r<.64){const p=ri(k-1);a[p+1]=a[p];}
+    else if(r<.72){const p=ri(k-2);a[p+1]=a[p];a[p+2]=a[p];}
+    else if(r<.80){for(let i=0;i<(k>>1);i++)a[k-1-i]=a[i];}
+    else if(r<.87){const up=Math.random()<.5;const st=up?ri(11-k):(k-1)+ri(11-k);for(let i=0;i<k;i++)a[i]=up?st+i:st-i;}
+    else if(r<.94){const d=1+ri(9);a=a.map(()=>0);a[0]=d;if(k===4&&Math.random()<.5)a[1]=1+ri(9);if(k===3&&Math.random()<.4)a=[0,0,d];}
+    else if(r<.98){const d=1+ri(9);a=a.map(()=>d);}
+    else a=a.map(()=>7);
+    const s=a.join('');if(!/^0+$/.test(s))return s;
+  }
+  return '1'.repeat(k);
+}
+function genLetters(set,n){
+  const r=Math.random();
+  if(r<.18)return pick(set).repeat(n);
+  const a=[];for(let i=0;i<n;i++)a.push(pick(set));
+  if(n===2&&r<.35)a[1]=a[0];
+  if(n===3&&r<.35)a[2]=a[1];
+  return a.join('');
+}
+function numScore(s){
+  let v=0;const k=s.length;
+  if(/^(\d)\1+$/.test(s)){v+=(s==='7'.repeat(k)?70:60);}
+  else{
+    if(s===[...s].reverse().join(''))v+=26;
+    if('0123456789'.includes(s)||'9876543210'.includes(s))v+=30;
+    if(/000$/.test(s))v+=30;else if(/00$/.test(s))v+=18;
+    if(/(\d)\1\1/.test(s))v+=20;else if(/(\d)\1/.test(s))v+=8;
+    if(s.includes('777'))v+=10;
+  }
+  return v;
+}
+function scoreRU(l,d,r){
+  let v=0;
+  if(d[0]===d[1]&&d[1]===d[2])v+=(d==='777'?60:45);
+  else{
+    if(d[0]===d[1]||d[1]===d[2])v+=8;
+    if(d[0]===d[2])v+=12;
+    if('0123456789'.includes(d)||'9876543210'.includes(d))v+=22;
+    if(d[1]==='0'&&d[2]==='0')v+=38;
+    else if(d[0]==='0'&&d[1]==='0')v+=34;
+  }
+  if(d==='007')v+=15;
+  if(l[0]===l[1]&&l[1]===l[2])v+=14;else if(l[1]===l[2])v+=7;
+  if(r==='777')v+=25;
+  else if(r==='797'||r==='799')v+=10;
+  else if(['77','99','97','177','197','199'].includes(r))v+=6;
+  else if(SPB.includes(r))v+=4;
+  if(r.slice(-2)===d.slice(-2))v+=12;
+  return v;
+}
+const rarOf=s=>s<10?0:s<22?1:s<40?2:s<62?3:4;
+
+function rawPlate(cfg){
+  const c=cfg.country;
+  if(c==='RU'){
+    const L=genLetters(RU_L,3),d=genDigits(3),r=pick(cfg.regions);
+    return {c,main:L[0]+d+L.slice(1),reg:r,score:scoreRU(L,d,r)};
+  }
+  if(c==='BY'){
+    const d=genDigits(4),L=genLetters(BY_L,2),r=String(1+ri(7));
+    return {c,main:d+' '+L+'-'+r,reg:'',score:numScore(d)+(L[0]===L[1]?10:0)+((r==='7'||r==='1')?3:0)};
+  }
+  if(c==='UA'){
+    const d=genDigits(4),L=genLetters(UA_L,2),r=pick(UA_R);
+    return {c,main:r+' '+d+' '+L,reg:'',score:numScore(d)+(L[0]===L[1]?10:0)+(['AA','KA','KI','AI'].includes(r)?8:(r[0]===r[1]?4:0))};
+  }
+  const d=genDigits(3),L=genLetters(AM_L,2);
+  const r=Math.random()<.2?pick(['01','07','77','99','10','22','33']):pad(1+ri(99));
+  return {c:'AM',main:r+' '+L+' '+d,reg:'',score:numScore(d)+(L[0]===L[1]?10:0)+(['77','99','01','07'].includes(r)?8:0)};
+}
+function makePlate(cfg,target){
+  const mid=[3,16,31,51,80][target];
+  let best=null,bd=1e9;
+  for(let i=0;i<900;i++){
+    const p=rawPlate(cfg);
+    if(rarOf(p.score)===target){best=p;break;}
+    const dd=Math.abs(p.score-mid);
+    if(dd<bd){bd=dd;best=p;}
+  }
+  const rar=rarOf(best.score);
+  return {c:best.c,main:best.main,reg:best.reg,rar,val:Math.round(VAL[rar]*(.85+Math.random()*.3)),id:Date.now()+'_'+Math.random().toString(36).slice(2,8)};
+}
+function oddsOf(c){
+  const o=state.odds[c.id];
+  if(Array.isArray(o)&&o.length===5&&o.every(x=>typeof x==='number'&&x>=0)&&o.some(x=>x>0))return o;
+  return c.odds;
+}
+function pickRar(odds){
+  const t=odds.reduce((a,b)=>a+b,0);let x=Math.random()*t;
+  for(let i=0;i<odds.length;i++){x-=odds[i];if(x<0)return i;}
+  return 0;
+}
+
+/* ---------- отрисовка номера ---------- */
+function plateHTML(p){
+  const f=`<i class="flag ${p.c}"></i>`;
+  if(p.c==='RU')return `<div class="plate ru"><div class="pmain">${p.main}</div><div class="preg"><b>${p.reg}</b><span>RUS ${f}</span></div></div>`;
+  return `<div class="plate ${p.c.toLowerCase()}"><div class="pside">${f}<small>${p.c}</small></div><div class="pmain">${p.main}</div></div>`;
+}
+
+/* ---------- интерфейс ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800);}
+function updBal(){
+  $('#bal').textContent=state.bal.toLocaleString('ru-RU');
+  $('#bonus').classList.toggle('hidden',state.bal>=60);
+  save();
+}
+function show(name){
+  ['cases','open','inv','set'].forEach(n=>$('#s-'+n).classList.toggle('hidden',n!==name));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.s===(name==='open'?'cases':name)));
+  if(name==='inv')renderInv();
+  if(name==='set')renderSet();
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(busy)return;show(t.dataset.s);});
+$('#back').onclick=()=>{if(!busy)show('cases');};
+$('#bonus').onclick=()=>{state.bal+=300;updBal();toast('+300 очков');};
+
+function renderCases(){
+  const mk=c=>`<div class="card" data-id="${c.id}"><div class="ic">${c.icon}</div><div class="nm">${c.name}</div><div class="pl">${plateHTML(c.sample)}</div><div class="pr">💰 ${c.price}</div></div>`;
+  $('#gridRU').innerHTML=CASES.filter(c=>c.country==='RU').map(mk).join('');
+  $('#gridOther').innerHTML=CASES.filter(c=>c.country!=='RU').map(mk).join('');
+  document.querySelectorAll('.card').forEach(el=>el.onclick=()=>openView(el.dataset.id));
+}
+
+let cur=null,busy=false;
+function openView(id){
+  cur=CASES.find(c=>c.id===id);
+  $('#caseTitle').textContent=cur.icon+' '+cur.name+' — '+cur.price+' очков';
+  $('#openBtn').textContent='Открыть за '+cur.price;
+  {const o=oddsOf(cur),t=o.reduce((a,b)=>a+b,0);
+   $('#oddsLine').textContent=RARN.map((n,i)=>n+' '+fmtPct(o[i]/t*100)+'%').join(' · ');}
+  $('#res').classList.add('hidden');
+  const st=$('#strip');st.style.transition='none';st.style.transform='translateX(0)';
+  const demo=[];for(let i=0;i<8;i++)demo.push(makePlate(cur,pickRar(oddsOf(cur))));
+  st.innerHTML=demo.map(p=>`<div class="it r${p.rar}">${plateHTML(p)}</div>`).join('');
+  show('open');
+}
+
+function wait(ms){return new Promise(r=>setTimeout(r,ms));}
+
+$('#openBtn').onclick=async()=>{
+  if(busy||!cur)return;
+  if(state.bal<cur.price){toast('Не хватает очков');return;}
+  busy=true;$('#openBtn').disabled=true;$('#res').classList.add('hidden');
+  state.bal-=cur.price;state.opened++;updBal();
+
+  const win=makePlate(cur,pickRar(oddsOf(cur)));
+  const items=[];
+  for(let i=0;i<COUNT;i++)items.push(i===WIN?win:makePlate(cur,pickRar(oddsOf(cur))));
+  const st=$('#strip');
+  st.style.transition='none';st.style.transform='translateX(0)';
+  st.innerHTML=items.map(p=>`<div class="it r${p.rar}">${plateHTML(p)}</div>`).join('');
+  void st.offsetWidth;
+  const cw=$('#view').clientWidth;
+  const shift=WIN*ITEM+ITEM/2-cw/2+(Math.random()*80-40);
+  st.style.transition='transform 5s cubic-bezier(.1,.75,.15,1)';
+  st.style.transform=`translateX(${-shift}px)`;
+  await wait(5200);
+
+  const res=$('#res');
+  if($('#battle').checked){
+    const bot=makePlate(cur,pickRar(oddsOf(cur)));
+    let verdict,cls;
+    if(win.val>bot.val){state.inv.push(win,bot);verdict='🏆 Вы победили и забрали оба номера!';}
+    else if(win.val<bot.val){verdict='💀 Бот выиграл. Ваш номер потерян.';}
+    else{state.inv.push(win);verdict='🤝 Ничья, номер остаётся у вас.';}
+    res.innerHTML=`<div class="cmp"><div><div class="who">Вы · ${win.val}</div><div style="font-size:15px">${plateHTML(win)}</div><div class="tc${win.rar}">${RARN[win.rar]}</div></div><div><div class="who">Бот · ${bot.val}</div><div style="font-size:15px">${plateHTML(bot)}</div><div class="tc${bot.rar}">${RARN[bot.rar]}</div></div></div><div class="big">${verdict}</div>`;
+  }else{
+    state.inv.push(win);
+    res.innerHTML=`<div class="tc${win.rar}" style="font-weight:800">${RARN[win.rar]}</div><div style="font-size:22px;margin:12px 0">${plateHTML(win)}</div><div>Стоимость: 💰 ${win.val}</div><div style="margin-top:12px"><button class="btn sec" id="sellNow">Продать за ${win.val}</button></div>`;
+  }
+  res.classList.remove('hidden');
+  const sn=$('#sellNow');
+  if(sn)sn.onclick=()=>{sellPlate(win.id);sn.disabled=true;sn.textContent='Продано';};
+  updBal();
+  busy=false;$('#openBtn').disabled=false;
+};
+
+function sellPlate(id){
+  const i=state.inv.findIndex(p=>p.id===id);
+  if(i<0)return;
+  state.bal+=state.inv[i].val;state.inv.splice(i,1);updBal();
+}
+
+function renderInv(){
+  const inv=[...state.inv].sort((a,b)=>b.val-a.val);
+  const total=inv.reduce((s,p)=>s+p.val,0);
+  $('#invStat').textContent=`Номеров: ${inv.length} · на ${total.toLocaleString('ru-RU')} очков`;
+  $('#invList').innerHTML=inv.length?inv.map(p=>`<div class="inv r${p.rar}"><div><div class="pl">${plateHTML(p)}</div><div class="info"><span class="tc${p.rar}">${RARN[p.rar]}</span> · 💰 ${p.val}</div></div><button class="btn sm sec" data-id="${p.id}">Продать</button></div>`).join(''):'<div class="empty">Пока пусто. Откройте первый кейс!</div>';
+  document.querySelectorAll('#invList button').forEach(b=>b.onclick=()=>{sellPlate(b.dataset.id);renderInv();});
+}
+$('#sellCheap').onclick=()=>{
+  const cheap=state.inv.filter(p=>p.rar<=1);
+  if(!cheap.length){toast('Нет обычных номеров');return;}
+  const sum=cheap.reduce((s,p)=>s+p.val,0);
+  state.inv=state.inv.filter(p=>p.rar>1);state.bal+=sum;updBal();renderInv();toast('Продано на '+sum);
+};
+
+/* ---------- настройки шансов ---------- */
+function fmtPct(x){return x>=10?x.toFixed(0):x.toFixed(1).replace(/\.0$/,'');}
+function evOf(c){
+  const o=oddsOf(c),t=o.reduce((a,b)=>a+b,0);
+  return o.reduce((s,w,i)=>s+w/t*VAL[i],0);
+}
+function updSetCard(c){
+  const card=document.querySelector(`.sc[data-id="${c.id}"]`);
+  if(!card)return;
+  const o=oddsOf(c),t=o.reduce((a,b)=>a+b,0);
+  card.querySelectorAll('.pc').forEach((el,i)=>el.textContent=fmtPct(o[i]/t*100)+'%');
+  const ev=Math.round(evOf(c)),d=ev-c.price;
+  const e=card.querySelector('.ev');
+  e.className='ev '+(d>=0?'good':'bad');
+  e.textContent=`Средний выигрыш ≈ ${ev} при цене ${c.price} (${d>=0?'+':''}${d})`;
+}
+function renderSet(){
+  $('#setList').innerHTML=CASES.map(c=>{
+    const o=oddsOf(c);
+    return `<div class="sc" data-id="${c.id}"><div class="hd"><b>${c.icon} ${c.name}</b><button class="btn sm sec" data-reset="${c.id}">Сброс</button></div>`+
+      RARN.map((n,i)=>`<div class="sl"><span class="tc${i}">${n}</span><input type="range" min="0" max="100" step="0.5" value="${o[i]}" data-c="${c.id}" data-i="${i}"><span class="pc"></span></div>`).join('')+
+      `<div class="ev"></div></div>`;
+  }).join('');
+  CASES.forEach(updSetCard);
+  document.querySelectorAll('#setList input[type=range]').forEach(r=>r.oninput=()=>{
+    const c=CASES.find(x=>x.id===r.dataset.c);
+    const o=oddsOf(c).slice();
+    o[+r.dataset.i]=parseFloat(r.value);
+    if(!o.some(x=>x>0)){r.value=0.5;o[+r.dataset.i]=0.5;toast('Хотя бы один шанс должен быть больше 0');}
+    state.odds[c.id]=o;save();updSetCard(c);
+  });
+  document.querySelectorAll('#setList [data-reset]').forEach(b=>b.onclick=()=>{
+    delete state.odds[b.dataset.reset];save();renderSet();
+  });
+}
+$('#resetAll').onclick=()=>{state.odds={};save();renderSet();toast('Шансы сброшены');};
+
+renderCases();
+updBal();
+</script>
+</body>
+</html>
